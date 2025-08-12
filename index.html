@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>Қазақ тілін үйрену - A2</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #f4f6f8; margin: 0; padding: 0; }
+    header { background: #00897b; color: #fff; padding: 15px; text-align: center; font-size: 24px; }
+    section { background: #fff; margin: 20px auto; padding: 20px; border-radius: 8px; max-width: 800px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+    h2 { color: #00897b; }
+    button { background: #00897b; color: #fff; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #00695c; }
+    input[type="text"] { padding: 6px; margin: 5px 0; border: 1px solid #ccc; border-radius: 4px; width: 200px; }
+    textarea { width: 100%; height: 80px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; }
+    .task { margin-bottom: 20px; }
+</style>
+</head>
+<body>
+
+<header>Қазақ тілін үйрену (A2 деңгей)</header>
+
+<!-- 1 ТАПСЫРМА: Аудио жазу және жіберу -->
+<section>
+    <h2>1. Мәтінді дауыстап оқып, жазып жібер</h2>
+    <p><b>Мәтін:</b> Менің атым Айжан. Мен Алматы қаласында тұрамын. Мен қазақ тілін үйреніп жүрмін.</p>
+    <button id="recordBtn">🎤 Жазуды бастау</button>
+    <button id="stopBtn" disabled>⏹ Тоқтату</button>
+    <p id="recordStatus">Жазу басталған жоқ.</p>
+    <audio id="audioPlayback" controls></audio>
+</section>
+
+<!-- 2 ТАПСЫРМА: Бос орынға сөз қою -->
+<section>
+    <h2>2. Бос орындарды толтыр</h2>
+    <div id="fillBlanks"></div>
+    <button onclick="checkFillBlanks()">Жауаптарды тексеру</button>
+    <p id="fillResult"></p>
+</section>
+
+<!-- 3 ТАПСЫРМА: Көп нүктенің орнына әріп қою -->
+<section>
+    <h2>3. Көп нүктенің орнына әріп жаз</h2>
+    <div id="missingLetters"></div>
+    <button onclick="checkMissingLetters()">Жауаптарды тексеру</button>
+    <p id="lettersResult"></p>
+</section>
+
+<!-- 4 ТАПСЫРМА: Өзің туралы жаз -->
+<section>
+    <h2>4. Өзің туралы жаз</h2>
+    <div id="aboutMe"></div>
+    <button onclick="saveAboutMe()">Жауаптарды сақтау</button>
+    <p id="aboutResult"></p>
+</section>
+
+<script>
+/* ========== 1 ТАПСЫРМА: АУДИО ЖАЗУ ========== */
+let mediaRecorder;
+let audioChunks = [];
+
+document.getElementById("recordBtn").onclick = async function() {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.start();
+    audioChunks = [];
+    mediaRecorder.addEventListener("dataavailable", event => {
+        audioChunks.push(event.data);
+    });
+    mediaRecorder.addEventListener("stop", () => {
+        const audioBlob = new Blob(audioChunks, { type: 'audio/wav' });
+        const audioUrl = URL.createObjectURL(audioBlob);
+        document.getElementById("audioPlayback").src = audioUrl;
+    });
+    document.getElementById("recordStatus").innerText = "🎙 Жазу жүріп жатыр...";
+    document.getElementById("recordBtn").disabled = true;
+    document.getElementById("stopBtn").disabled = false;
+};
+
+document.getElementById("stopBtn").onclick = function() {
+    mediaRecorder.stop();
+    document.getElementById("recordStatus").innerText = "✅ Жазу аяқталды!";
+    document.getElementById("recordBtn").disabled = false;
+    document.getElementById("stopBtn").disabled = true;
+};
+
+/* ========== 2 ТАПСЫРМА: БОС ОРЫН ========== */
+const blanksData = [
+    { sentence: "Менің атым ___ .", answer: "Айгүл" },
+    { sentence: "Мен ___ қаласында тұрамын.", answer: "Астана" },
+    { sentence: "Менің ___ үш досым бар.", answer: "үш" },
+    { sentence: "Бүгін ауа райы ___ .", answer: "жақсы" },
+    { sentence: "Мен ___ тілін үйренемін.", answer: "қазақ" },
+    { sentence: "Досым ___ келеді.", answer: "қонаққа" }
+];
+function loadFillBlanks() {
+    const container = document.getElementById("fillBlanks");
+    blanksData.forEach((item, i) => {
+        container.innerHTML += `<div class="task">${item.sentence.replace("___", `<input type="text" id="blank${i}">`)}</div>`;
+    });
+}
+function checkFillBlanks() {
+    let correct = 0;
+    blanksData.forEach((item, i) => {
+        const val = document.getElementById(`blank${i}`).value.trim();
+        if(val.toLowerCase() === item.answer.toLowerCase()) correct++;
+    });
+    document.getElementById("fillResult").innerText = `Дұрыс жауаптар: ${correct}/${blanksData.length}`;
+}
+loadFillBlanks();
+
+/* ========== 3 ТАПСЫРМА: КӨП НҮКТЕ ========== */
+const lettersData = [
+    { word: "қ..зақ", answer: "қазақ" },
+    { word: "мект..п", answer: "мектеп" },
+    { word: "кіт..п", answer: "кітап" },
+    { word: "үй..", answer: "үйім" },
+    { word: "оқ..ушы", answer: "оқушы" },
+    { word: "ағ..н", answer: "аған" }
+];
+function loadMissingLetters() {
+    const container = document.getElementById("missingLetters");
+    lettersData.forEach((item, i) => {
+        container.innerHTML += `<div class="task">${item.word.replace("..", `<input type="text" id="letter${i}" maxlength="3">`)}</div>`;
+    });
+}
+function checkMissingLetters() {
+    let correct = 0;
+    lettersData.forEach((item, i) => {
+        const val = document.getElementById(`letter${i}`).value.trim();
+        if(item.word.replace("..", val) === item.answer) correct++;
+    });
+    document.getElementById("lettersResult").innerText = `Дұрыс жауаптар: ${correct}/${lettersData.length}`;
+}
+loadMissingLetters();
+
+/* ========== 4 ТАПСЫРМА: ӨЗІҢ ТУРАЛЫ ========== */
+const aboutQuestions = [
+    "Атың кім?",
+    "Қай қалада тұрасың?",
+    "Сенің хоббиің қандай?",
+    "Отбасың туралы айт.",
+    "Қай тілдерді білесің?",
+    "Қазақ тілін не үшін үйреніп жүрсің?"
+];
+function loadAboutMe() {
+    const container = document.getElementById("aboutMe");
+    aboutQuestions.forEach((q, i) => {
+        container.innerHTML += `<div class="task"><b>${q}</b><br><textarea id="about${i}"></textarea></div>`;
+    });
+}
+function saveAboutMe() {
+    let answers = [];
+    aboutQuestions.forEach((q, i) => {
+        answers.push({ question: q, answer: document.getElementById(`about${i}`).value.trim() });
+    });
+    document.getElementById("aboutResult").innerText = "✅ Жауаптар сақталды! (Консольдан көре аласыз)";
+    console.log("Өзі туралы жауаптар:", answers);
+}
+loadAboutMe();
+</script>
+
+</body>
+</html>
